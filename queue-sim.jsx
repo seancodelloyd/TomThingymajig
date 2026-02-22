@@ -54,16 +54,12 @@ function findTeam(queue, strategy) {
   else if (strategy === "specialists") sorted.sort((a, b) => {
     return Object.values(a.roles).filter(Boolean).length - Object.values(b.roles).filter(Boolean).length;
   });
-  const n = Math.min(sorted.length, 25);
-  for (let a = 0; a < n - 4; a++)
-    for (let b = a + 1; b < n - 3; b++)
-      for (let c = b + 1; c < n - 2; c++)
-        for (let d = c + 1; d < n - 1; d++)
-          for (let e = d + 1; e < n; e++) {
-            const group = [sorted[a], sorted[b], sorted[c], sorted[d], sorted[e]];
-            const result = tryFormTeam(group);
-            if (result) return { players: group, ...result };
-          }
+  const result = tryFormTeam(sorted);
+  if (result) {
+    const players = result.assignment.map((a) => sorted[a.playerIdx]);
+    const assignment = result.assignment.map((a, i) => ({ playerIdx: i, role: a.role }));
+    return { players, comp: result.comp, compLabel: result.compLabel, assignment };
+  }
   return null;
 }
 
